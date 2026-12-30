@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import { ALL_PAGES, type PageDef } from '../data/content';
+import { COMPANY } from '../data/constants';
+
+export function getStaticPaths() {
+  return ALL_PAGES
+    .filter((p) => !['en', 'fr', 'ar'].includes(p.path))
+    .map((page) => ({ params: { slug: page.path }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: PageDef };
+const contactIds = ['visit', 'form', 'repair'];
+let contactIdx = 0;
+
+const schemaBase = {
+  '@context': 'https://schema.org',
+  '@type': page.schemaType,
+  inLanguage: page.lang,
+  name: COMPANY,
+  description: page.description,
+};
+const jsonLd: Record<string, unknown>[] = [
+  page.schemaType === 'CollectionPage' || page.schemaType === 'Article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': page.schemaType,
+        inLanguage: page.lang,
+        headline: page.h1,
+        description: page.description,
+        about: '别墅大宅施工与系统管理',
+      }
+    : schemaBase,
+];
+if (page.path === 'services' || page.path === 'control' || page.path === 'contact' ||
+    page.path === 'en/services' || page.path === 'en/control' || page.path === 'en/contact' ||
+    page.path === 'fr/services' || page.path === 'fr/control' || page.path === 'fr/contact' ||
+    page.path === 'ar/services' || page.path === 'ar/control' || page.path === 'ar/contact') {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: page.lang,
+    mainEntity: (page.faq || []).map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+<Base title={page.title} description={page.description} lang={page.lang} jsonLd={jsonLd}>
+  <section class="page-header">
+    <div class="eyebrow">{COMPANY}</div>
+    <h1>{page.h1}</h1>
+    {page.lead && <p class="lead">{page.lead}</p>}
+  </section>
+
+  <main class="content">
+    {page.blocks.map((block) => {
+      const isContact = page.path.includes('contact');
+      const anchor = isContact ? contactIds[contactIdx++] : undefined;
+      return (
+        <section class="block" id={anchor}>
+          {block.heading && <h2>{block.heading}</h2>}
+          {block.paragraphs.map((p) => <p>{p}</p>)}
+          {block.bullets && (
+            <ul>
+              {block.bullets.map((b) => (
+                <li class={b.startsWith('边界：') ? 'boundary-box' : undefined}>{b}</li>
+              ))}
+            </ul>
+          )}
+          {block.image && (
+            <div class="photo-placeholder" role="img" aria-label={block.image}>
+              <span>{block.image.split('｜alt：')[0]}</span>
+              <span class="alt">{block.image.includes('｜alt：') ? 'alt：' + block.image.split('｜alt：')[1] : ''}</span>
+            </div>
+          )}
+          {anchor === 'form' && (
+            <form data-local-form method="post" action="#form">
+              <label>称呼<input type="text" name="name" autocomplete="name" required /></label>
+              <label>项目所在区<input type="text" name="district" required /></label>
+              <label>联系电话<input type="tel" name="phone" autocomplete="tel" required /></label>
+              <div class="honeypot" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+              <label class="consent"><input type="checkbox" name="consent" value="yes" />我已阅读隐私政策，同意为本次项目咨询与回电处理上述信息。</label>
+              <button class="btn" type="submit">提交咨询</button>
+              <div class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+          )}
+          {anchor === 'repair' && (
+            <form data-local-form method="post" action="#repair">
+              <label>称呼<input type="text" name="name" autocomplete="name" required /></label>
+              <label>项目所在区<input type="text" name="district" required /></label>
+              <label>联系电话<input type="tel" name="phone" autocomplete="tel" required /></label>
+              <div class="honeypot" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+              <label class="consent"><input type="checkbox" name="consent" value="yes" />我已阅读隐私政策，同意为本次售后报修处理上述信息。</label>
+              <button class="btn" type="submit">提交报修</button>
+              <div class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+          )}
+        </section>
+      );
+    })}
+
+    {page.path === 'services' && <p class="eyebrow">具体管理与施工范围、验收责任以合同约定为准。</p>}
+
+    <div class="faq">
+      {page.faq?.map((f) => (
+        <div class="faq-item">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </main>
+</Base>

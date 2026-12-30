@@ -1,0 +1,159 @@
+---
+import Base from './Base.astro';
+import {
+  COMPANY, DATA_ITEMS, I18N, LANGS, NAV_ITEMS,
+  BOTTOM_INFO_LINE, AFTER_SALES_A, AFTER_SALES_LOCAL, LOCALBUSINESS_DESC,
+} from '../data/constants';
+
+interface Props {
+  lang: 'zh' | 'en' | 'fr' | 'ar';
+}
+const { lang } = Astro.props;
+const t = I18N[lang];
+const prefix = lang === 'zh' ? '' : `/${lang}`;
+const hrefOf = (p: string) => {
+  const clean = p.replace(/^\/+|\/+$/g, '');
+  return clean ? `${prefix}/${clean}/` : `${prefix}/`;
+};
+const meta = {
+  zh: {
+    title: '愿景管家｜成都800平方以上别墅大宅纯施工·全流程系统管理',
+    description: '愿景管家服务800平方以上、装修投入2万/平方起的别墅大宅与大平层，提供工程纯施工与全流程系统管理。服务区域成都，十年保修，终身维护。',
+    dataLabels: ['别墅大宅施工经验', '别墅大平层施工累计', '高品质住宅服务'],
+    dataHrefs: ['/about/', '/cases/', '/site/'],
+    info1: BOTTOM_INFO_LINE,
+    info2: `${COMPANY}｜咨询：待确认｜售后：待确认｜备案号：待确认｜${AFTER_SALES_A}`,
+    photo: '图位 H-001 · 实拍图占位 · 待补｜alt：已交付别墅大宅室内空间实拍，项目与时间待确认',
+    photo2: '图位 H-002 · 实拍图占位 · 待补｜alt：在建工地施工过程实拍，项目与时间待确认',
+  },
+  en: {
+    title: 'Vision Butler | Chengdu Villa Pure Construction & System Management',
+    description: 'Vision Butler serves villas and large flats of 800 m² or above in Chengdu with pure construction and full-process system management. Company: ' + COMPANY + '.',
+    dataLabels: ['Years of villa construction', 'm² of villa and large-flat construction', 'Residential projects served'],
+    dataHrefs: ['/about/', '/cases/', '/site/'],
+    info1: `Service area: Chengdu | Serving villas and large flats of 800 m² or above, with construction investment starting at RMB 20,000 per m² | Services: pure construction, full-process system management (separately or combined)`,
+    info2: `${COMPANY} | Inquiry: to be confirmed | After-sales: to be confirmed | ICP filing: to be confirmed | ${AFTER_SALES_LOCAL.en}`,
+    photo: 'Image slot H-001 · Photo placeholder, to be confirmed | alt: Delivered villa interior photo, project and date to be confirmed',
+    photo2: 'Image slot H-002 · Photo placeholder, to be confirmed | alt: On-site construction process photo, project and date to be confirmed',
+  },
+  fr: {
+    title: 'Vision Butler | Exécution de villas et gestion systémique à Chengdu',
+    description: 'Vision Butler sert les villas et grands appartements de 800 m² ou plus à Chengdu. Société : ' + COMPANY + '.',
+    dataLabels: ['Ans d\'expérience en villas', 'm² de villas et grands appartements', 'Projets résidentiels'],
+    dataHrefs: ['/about/', '/cases/', '/site/'],
+    info1: `Zone de service : Chengdu | Villas et grands appartements de 800 m² ou plus, investissement à partir de 20 000 RMB par m² | Services : exécution pure, gestion systémique (séparément ou combinés)`,
+    info2: `${COMPANY} | Demande : à confirmer | Après-vente : à confirmer | Enregistrement ICP : à confirmer | ${AFTER_SALES_LOCAL.fr}`,
+    photo: 'Emplacement H-001 · Photo à confirmer | alt : intérieur de villa livrée, projet et date à confirmer',
+    photo2: 'Emplacement H-002 · Photo à confirmer | alt : photo du processus de chantier, projet et date à confirmer',
+  },
+  ar: {
+    title: 'فيجن باتلر | تنفيذ الفلل والإدارة المتكاملة في تشنغدو',
+    description: 'تخدم فيجن باتلر الفلل والشقق الكبيرة بمساحة 800 متر مربع فأكثر في تشنغدو. الشركة: ' + COMPANY + '.',
+    dataLabels: ['عاماً من خبرة بناء الفلل', 'متر مربع من الفلل والشقق', 'مشروعاً سكنياً'],
+    dataHrefs: ['/about/', '/cases/', '/site/'],
+    info1: `منطقة الخدمة: تشنغدو | الفلل والشقق الكبيرة بمساحة 800 متر مربع فأكثر، باستثمار يبدأ من 20 ألف يوان لكل متر مربع | الخدمات: تنفيذ الأعمال، الإدارة المتكاملة (منفصلين أو معاً)`,
+    info2: `${COMPANY} | الاستفسار: يُؤكَّد لاحقًا | ما بعد البيع: يُؤكَّد لاحقًا | تسجيل ICP: يُؤكَّد لاحقًا | ${AFTER_SALES_LOCAL.ar}`,
+    photo: 'موضع H-001 · صورة يُؤكَّد لاحقاً | alt: صورة داخل فيلا مُسلَّمة، المشروع والتاريخ يُؤكَّدان لاحقاً',
+    photo2: 'موضع H-002 · صورة يُؤكَّد لاحقاً | alt: صورة مراحل العمل في الموقع، المشروع والتاريخ يُؤكَّدان لاحقاً',
+  },
+}[lang];
+
+const generalContractor = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: COMPANY,
+  alternateName: [t.brand],
+  description: LOCALBUSINESS_DESC,
+  areaServed: { '@type': 'City', name: '成都市' },
+  foundingDate: '1993',
+  founder: { '@type': 'Person', name: '李孝明' },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: '工程纯施工与全流程系统管理',
+    itemListElement: [
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: '工程纯施工' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: '全流程系统管理' } },
+    ],
+  },
+  inLanguage: lang,
+};
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: COMPANY,
+  alternateName: [t.brand],
+  areaServed: '成都市',
+  inLanguage: lang,
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: t.brand,
+  inLanguage: lang,
+};
+---
+<Base
+  title={meta.title}
+  description={meta.description}
+  lang={lang}
+  home
+  jsonLd={[generalContractor, organization, website]}
+>
+  <div class="home">
+    <header class="site-header">
+      <a class="logo" href={hrefOf('')}><span class="logo-mark" aria-hidden="true"></span>{t.brand}</a>
+      <nav class="nav" aria-label={lang === 'zh' ? '主导航' : 'Navigation'}>
+        {NAV_ITEMS.map((n) => <a href={hrefOf(n.href)}>{n[lang]}</a>)}
+      </nav>
+      <div class="langs" aria-label={lang === 'zh' ? '语言切换' : 'Languages'}>
+        {LANGS.map((l) => <a href={l.href} aria-current={l.code === lang ? 'true' : undefined}>{l.label}</a>)}
+      </div>
+      <button class="menu-toggle" type="button" data-menu-open aria-expanded="false">{t.menu}</button>
+    </header>
+
+    <div class="mobile-menu" data-menu-panel>
+      <button class="close" type="button" data-menu-close aria-label="关闭菜单">×</button>
+      <nav aria-label="移动端导航">
+        {NAV_ITEMS.map((n) => <a href={hrefOf(n.href)}><strong>{n[lang]}</strong>{lang === 'zh' && <span>{n.desc}</span>}</a>)}
+      </nav>
+      <div class="langs" aria-label="语言切换">
+        {LANGS.map((l) => <a href={l.href} aria-current={l.code === lang ? 'true' : undefined}>{l.label}</a>)}
+      </div>
+    </div>
+
+    <main class="home-main">
+      <div class="home-copy">
+        <div class="home-tag"><hr class="gold-rule" /><span class="eyebrow">{t.tag}</span></div>
+        <h1><span class="line">{t.h1a}</span><span class="line line-gold">{t.h1b}</span></h1>
+        <p class="subtitle">{t.subtitle}</p>
+        <div class="home-actions">
+          <a class="btn" href={hrefOf('contact') + '#form'}>{t.btn1}</a>
+          <a class="btn btn-secondary" href={hrefOf('contact') + '#visit'}>{t.btn2}</a>
+        </div>
+        <ul class="data-strip">
+          {DATA_ITEMS.map((d, i) => (
+            <li>
+              <a href={hrefOf(meta.dataHrefs[i])} aria-label={lang === 'zh' ? d.aria : `${d.value} ${meta.dataLabels[i]}`}>
+                <span class="num">{lang === 'zh' ? d.value : (i === 0 ? '33' : i === 1 ? '300,000+' : '700+')}</span>
+                <span class="desc">{meta.dataLabels[i]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="home-visual">
+        <div class="photo-placeholder frame-a" role="img" aria-label={meta.photo}>
+          <span>{meta.photo}</span>
+        </div>
+        <div class="photo-placeholder frame-b" role="img" aria-label={meta.photo2}>
+          <span>{meta.photo2}</span>
+        </div>
+      </div>
+    </main>
+
+    <div class="home-info">
+      <span class="info-row">{meta.info1}</span>
+      <span class="info-row company-line">{meta.info2}</span>
+    </div>
+  </div>
+</Base>

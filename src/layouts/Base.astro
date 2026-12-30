@@ -1,0 +1,94 @@
+---
+import '../styles/site.css';
+import { COMPANY, I18N, LANGS, NAV_ITEMS } from '../data/constants';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: 'zh' | 'en' | 'fr' | 'ar';
+  home?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, lang, home = false, noindex = false, jsonLd = [] } = Astro.props;
+const t = I18N[lang];
+const prefix = lang === 'zh' ? '' : `/${lang}`;
+const hrefOf = (p: string) => {
+  const clean = p.replace(/^\/+|\/+$/g, '');
+  return clean ? `${prefix}/${clean}/` : `${prefix}/`;
+};
+
+// JSON-LD 安全序列化：转义 < > &，防止字符串中的 </script> 提前闭合标签
+const safeJsonLd = (obj: unknown) =>
+  JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+---
+<!doctype html>
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} class={home ? 'home-page' : ''}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex,follow" />}
+  {jsonLd.map((item) => <script type="application/ld+json" set:html={safeJsonLd(item)} />)}
+</head>
+<body>
+  <slot name="top" />
+  {!home && (
+    <>
+      <header class="site-header">
+        <a class="logo" href={hrefOf('')}><span class="logo-mark" aria-hidden="true"></span>{t.brand}</a>
+        <nav class="nav" aria-label="主导航">
+          {NAV_ITEMS.map((n) => <a href={hrefOf(n.href)}>{n[lang]}</a>)}
+        </nav>
+        <div class="langs" aria-label="语言切换">
+          {LANGS.map((l) => <a href={l.href} aria-current={l.code === lang ? 'true' : undefined}>{l.label}</a>)}
+        </div>
+        <button class="menu-toggle" type="button" data-menu-open aria-expanded="false">{t.menu}</button>
+      </header>
+      <div class="mobile-menu" data-menu-panel>
+        <button class="close" type="button" data-menu-close aria-label="关闭菜单">×</button>
+        <nav aria-label="移动端导航">
+          {NAV_ITEMS.map((n) => <a href={hrefOf(n.href)}><strong>{n[lang]}</strong>{lang === 'zh' && <span>{n.desc}</span>}</a>)}
+        </nav>
+        <div class="langs" aria-label="语言切换">
+          {LANGS.map((l) => <a href={l.href} aria-current={l.code === lang ? 'true' : undefined}>{l.label}</a>)}
+        </div>
+      </div>
+    </>
+  )}
+  <slot />
+  {!home && (
+    <footer class="site-footer">
+      <div>{COMPANY}｜服务区域：成都</div>
+      <div>{t.footer}</div>
+    </footer>
+  )}
+  <script>
+    const panel = document.querySelector('[data-menu-panel]');
+    if (panel) {
+      const open = () => { panel.classList.add('open'); document.body.style.overflow = 'hidden'; };
+      const close = () => { panel.classList.remove('open'); document.body.style.overflow = ''; };
+      document.querySelector('[data-menu-open]')?.addEventListener('click', open);
+      document.querySelector('[data-menu-close]')?.addEventListener('click', close);
+      panel.addEventListener('click', (e) => { if (e.target === panel) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+    // 表单仅做前端反馈，不把联系电话写入 URL，不向未确认端点发送数据
+    document.querySelectorAll('form[data-local-form]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const box = form.querySelector('.form-feedback');
+        const consent = form.querySelector('input[name="consent"]');
+        if (consent && !consent.checked) {
+          if (box) box.textContent = '请先勾选隐私告知与同意项。';
+          return;
+        }
+        if (box) box.textContent = '已记录本次填写意向。联系方式确认后由工作人员在工作时间内回电。';
+        form.reset();
+      });
+    });
+  </script>
+</body>
+</html>

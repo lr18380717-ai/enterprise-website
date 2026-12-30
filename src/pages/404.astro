@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { COMPANY } from '../data/constants';
+---
+<Base
+  title="页面不存在｜愿景管家"
+  description="请求的页面不存在。返回首页或查看服务介绍、工程案例、工地现场、管控体系、关于我们、联系我们。"
+  lang="zh"
+  noindex
+>
+  <section class="page-header">
+    <div class="eyebrow">{COMPANY}</div>
+    <h1>404 · 页面不存在</h1>
+    <p class="lead">返回首页，或通过顶部导航进入服务介绍、工程案例、工地现场、管控体系、关于我们、联系我们。</p>
+  </section>
+  <main class="content">
+    <p><a class="btn" href="/">返回首页</a></p>
+  </main>
+</Base>
